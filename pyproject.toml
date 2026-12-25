@@ -8,7 +8,7 @@ dependencies = [
 ]
 
 [tool.flet]
-org = "in.roadclean.app"
+org = "com.roadclean.app"
 product = "RoadClean AI"
 company = "Deep1232"
 copyright = "Copyright (c) 2026 Deep1232"
