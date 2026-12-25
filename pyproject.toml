@@ -1,0 +1,22 @@
+[project]
+name = "roadclean-ai"
+version = "1.0.0"
+description = "DeepFilterNet3 2-pass roadside car, bike and horn noise remover"
+requires-python = ">=3.11"
+dependencies = [
+    "flet",
+]
+
+[tool.flet]
+org = "in.roadclean.app"
+product = "RoadClean AI"
+company = "Deep1232"
+copyright = "Copyright (c) 2026 Deep1232"
+
+[tool.flet.android]
+split_per_abi = true
+
+[tool.flet.android.permission]
+"android.permission.READ_MEDIA_VIDEO" = true
+"android.permission.READ_MEDIA_AUDIO" = true
+"android.permission.READ_EXTERNAL_STORAGE" = { maxSdkVersion = "32" }
