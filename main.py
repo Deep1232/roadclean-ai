@@ -6,7 +6,7 @@ from app.components.file_picker_card import FilePickerCard
 from app.components.header import Header
 from app.components.preset_controls import PresetControls
 from app.components.run_panel import RunPanel
-from app.services.audio_pipeline import run_roadclean
+from app.services.audio_pipeline import run_noisecleaner
 
 
 DEFAULT_CLIP = "/sdcard/DCIM/Camera/VID20261225194114.mp4"
@@ -24,12 +24,12 @@ def prepare_bins() -> str:
 def format_file_meta(path: str) -> str:
     if os.path.isfile(path):
         size_mb = os.path.getsize(path) / (1024 * 1024)
-        return f"Ready • {size_mb:.1f} MB • Output saves as *_roadclean.mp4"
+        return f"Ready • {size_mb:.1f} MB • Output saves as *_noisecleaner.mp4"
     return "Tap Browse to select a video from Gallery or Files"
 
 
 def main(page: ft.Page) -> None:
-    page.title = "RoadClean AI"
+    page.title = "NoiseCleaner"
     page.theme_mode = ft.ThemeMode.DARK
     page.bgcolor = "#070B14"
     page.scroll = ft.ScrollMode.AUTO
@@ -65,13 +65,13 @@ def main(page: ft.Page) -> None:
     progress_bar = ft.ProgressBar(value=0, color="#F59E0B", bgcolor="#1E293B", height=7)
     stage_text = ft.Text("Idle", size=11, color="#94A3B8")
     status_log = ft.Text(
-        "RoadClean AI ready. Pick a video and tap Clean Video Audio.",
+        "NoiseCleaner ready. Pick a video and tap Clean Video Audio.",
         selectable=True,
         size=11,
         font_family="monospace",
         color="#CBD5E1",
     )
-    run_btn = ft.ElevatedButton(
+    run_btn = ft.Button(
         "Clean Video Audio",
         icon=ft.Icons.AUTO_FIX_HIGH,
         bgcolor="#F59E0B",
@@ -156,7 +156,7 @@ def main(page: ft.Page) -> None:
 
         def worker() -> None:
             try:
-                run_roadclean(
+                run_noisecleaner(
                     input_video=path_input.value.strip(),
                     bin_dir=bin_dir,
                     work_dir=work_dir,

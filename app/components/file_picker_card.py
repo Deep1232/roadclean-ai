@@ -38,7 +38,7 @@ def FilePickerCard(
                                     icon=ft.Icons.CAMERA_ALT,
                                     on_click=on_camera_click,
                                 ),
-                                ft.ElevatedButton(
+                                ft.Button(
                                     "Browse",
                                     icon=ft.Icons.FOLDER_OPEN,
                                     bgcolor="#F59E0B",

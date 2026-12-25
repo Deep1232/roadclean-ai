@@ -19,7 +19,7 @@ MASTER_FILTER = (
 )
 
 
-def run_roadclean(
+def run_noisecleaner(
     input_video: str,
     bin_dir: str,
     work_dir: str,
@@ -28,7 +28,7 @@ def run_roadclean(
     on_log: Callable[[str], None],
 ) -> str:
     src = Path(input_video)
-    out_video = str(src.with_name(f"{src.stem}_roadclean.mp4"))
+    out_video = str(src.with_name(f"{src.stem}_noisecleaner.mp4"))
 
     ffmpeg = shutil.which("ffmpeg") or os.path.join(bin_dir, "ffmpeg")
     df_bin = os.path.join(bin_dir, "deep-filter")

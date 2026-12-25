@@ -31,7 +31,7 @@ def Header() -> ft.Container:
                                     ),
                                 ),
                                 ft.Text(
-                                    "RoadClean AI",
+                                    "NoiseCleaner",
                                     size=22,
                                     weight=ft.FontWeight.BOLD,
                                     color="#F8FAFC",

@@ -1,17 +1,20 @@
 [project]
-name = "roadclean-ai"
+name = "noisecleaner"
 version = "1.0.0"
-description = "DeepFilterNet3 2-pass roadside car, bike and horn noise remover"
+description = "NoiseCleaner - DeepFilterNet3 2-pass roadside car, bike and horn noise remover"
 requires-python = ">=3.11"
 dependencies = [
     "flet",
 ]
 
 [tool.flet]
-org = "com.roadclean.app"
-product = "RoadClean AI"
+org = "com.noisecleaner.app"
+product = "NoiseCleaner"
 company = "Deep1232"
 copyright = "Copyright (c) 2026 Deep1232"
+
+[tool.flet.icons]
+android = "assets/icon.png"
 
 [tool.flet.android]
 split_per_abi = true
