@@ -129,12 +129,11 @@ def main(page: ft.Page) -> None:
         page.update()
 
     file_picker = ft.FilePicker()
-    page.services.append(file_picker)
 
     async def pick_video(_: ft.ControlEvent) -> None:
         files = await file_picker.pick_files(
             allow_multiple=False,
-            file_type=ft.FileType.CUSTOM,
+            file_type=ft.FilePickerFileType.CUSTOM,
             allowed_extensions=["mp4", "mov", "mkv", "m4v"],
         )
         if files and files[0].path:
