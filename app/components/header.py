@@ -6,11 +6,11 @@ def Header() -> ft.Container:
         padding=18,
         border_radius=16,
         gradient=ft.LinearGradient(
-            begin=ft.alignment.top_left,
-            end=ft.alignment.bottom_right,
+            begin=ft.Alignment.TOP_LEFT,
+            end=ft.Alignment.BOTTOM_RIGHT,
             colors=["#1B2838", "#0F172A"],
         ),
-        border=ft.border.all(1, "#2A3B52"),
+        border=ft.Border.all(1, "#2A3B52"),
         content=ft.Column(
             spacing=8,
             controls=[
@@ -39,10 +39,10 @@ def Header() -> ft.Container:
                             ],
                         ),
                         ft.Container(
-                            padding=ft.padding.symmetric(horizontal=10, vertical=4),
+                            padding=ft.Padding.symmetric(horizontal=10, vertical=4),
                             border_radius=20,
                             bgcolor="#10B98124",
-                            border=ft.border.all(1, "#10B98166"),
+                            border=ft.Border.all(1, "#10B98166"),
                             content=ft.Text(
                                 "DFNet3 • 48 kHz",
                                 size=11,

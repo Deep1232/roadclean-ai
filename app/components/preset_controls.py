@@ -3,7 +3,7 @@ import flet as ft
 
 def _tag(label: str) -> ft.Container:
     return ft.Container(
-        padding=ft.padding.symmetric(horizontal=8, vertical=4),
+        padding=ft.Padding.symmetric(horizontal=8, vertical=4),
         border_radius=8,
         bgcolor="#1E293B",
         content=ft.Text(label, size=10, color="#CBD5E1"),
@@ -20,7 +20,7 @@ def PresetControls(
         padding=16,
         border_radius=16,
         bgcolor="#111827",
-        border=ft.border.all(1, "#1F2937"),
+        border=ft.Border.all(1, "#1F2937"),
         content=ft.Column(
             spacing=12,
             controls=[

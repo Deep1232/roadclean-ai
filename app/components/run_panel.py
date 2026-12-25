@@ -11,7 +11,7 @@ def RunPanel(
         padding=16,
         border_radius=16,
         bgcolor="#111827",
-        border=ft.border.all(1, "#1F2937"),
+        border=ft.Border.all(1, "#1F2937"),
         content=ft.Column(
             spacing=12,
             controls=[
@@ -29,7 +29,7 @@ def RunPanel(
                     padding=12,
                     border_radius=12,
                     bgcolor="#020617",
-                    border=ft.border.all(1, "#1E293B"),
+                    border=ft.Border.all(1, "#1E293B"),
                     content=ft.Column(
                         scroll=ft.ScrollMode.AUTO,
                         controls=[status_log],

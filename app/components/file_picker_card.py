@@ -11,7 +11,7 @@ def FilePickerCard(
         padding=16,
         border_radius=16,
         bgcolor="#111827",
-        border=ft.border.all(1, "#1F2937"),
+        border=ft.Border.all(1, "#1F2937"),
         content=ft.Column(
             spacing=12,
             controls=[
