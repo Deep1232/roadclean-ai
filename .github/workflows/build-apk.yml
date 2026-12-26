@@ -35,19 +35,17 @@ jobs:
           mkdir -p assets/bin /tmp/native-build
           HOST="git""hub.com"
 
-          # 1. Prebuilt Android ARM64 ffmpeg binary (NDK r28, Bionic)
           curl -fL -o assets/bin/ffmpeg "https://$HOST/hzw1199/Android-FFmpeg-Prebuilt/raw/main/ffmpeg-9.0/bin/ffmpeg"
           chmod +x assets/bin/ffmpeg
 
-          # 2. DeepFilterNet3 ONNX model
           curl -fL -o assets/bin/DeepFilterNet3_onnx.tar.gz "https://$HOST/Rikorose/DeepFilterNet/raw/main/models/DeepFilterNet3_onnx.tar.gz"
 
-          # 3. Native Android ARM64 (Bionic) deep-filter CLI binary
           git clone --depth 1 --branch v0.5.6 "https://$HOST/Rikorose/DeepFilterNet.git" /tmp/native-build/DeepFilterNet
           NDK_DIR=$(ls -d "$ANDROID_HOME"/ndk/* | sort -V | tail -n 1)
-          ANDROID_NDK_HOME="$NDK_DIR" cargo ndk -t arm64-v8a --platform 28 build --release             --manifest-path /tmp/native-build/DeepFilterNet/libDF/Cargo.toml             --bin deep-filter --features bin
-          cp /tmp/native-build/DeepFilterNet/target/aarch64-linux-android/release/deep-filter assets/bin/deep-filter
-          chmod +x assets/bin/deep-filter
+          cd /tmp/native-build/DeepFilterNet
+          ANDROID_NDK_HOME="$NDK_DIR" cargo ndk -t arm64-v8a --platform 28 build --release -p deep_filter --bin deep-filter --features bin,tract
+          cp /tmp/native-build/DeepFilterNet/target/aarch64-linux-android/release/deep-filter "$GITHUB_WORKSPACE/assets/bin/deep-filter"
+          chmod +x "$GITHUB_WORKSPACE/assets/bin/deep-filter"
 
       - name: Install Flet CLI and build APK
         run: |
