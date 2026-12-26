@@ -1,6 +1,6 @@
+import glob
 import os
 import shutil
-import stat
 import subprocess
 from pathlib import Path
 from typing import Callable
@@ -22,10 +22,27 @@ MASTER_FILTER = (
 )
 
 
-def _exec_path(path: str) -> str:
-    if os.path.isfile(path):
-        os.chmod(path, os.stat(path).st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
-    return path
+def _find_native_bin(so_name: str, bin_dir: str) -> str:
+    patterns = [
+        f"/data/app/*/com.noisecleaner*/lib/arm64/{so_name}",
+        f"/data/app/*/*/com.noisecleaner*/lib/arm64/{so_name}",
+        os.path.join(bin_dir, so_name),
+    ]
+    for pat in patterns:
+        matches = glob.glob(pat)
+        if matches:
+            return matches[0]
+    if os.path.isfile("/proc/self/maps"):
+        with open("/proc/self/maps", "r", errors="ignore") as fh:
+            for line in fh:
+                if "/lib/arm64/" in line:
+                    idx = line.find("/data/")
+                    if idx != -1:
+                        lib_dir = line[idx:].split("/lib/arm64/")[0] + "/lib/arm64"
+                        cand = os.path.join(lib_dir, so_name)
+                        if os.path.isfile(cand):
+                            return cand
+    return os.path.join(bin_dir, so_name)
 
 
 def run_roadclean(
@@ -41,9 +58,8 @@ def run_roadclean(
     out_ext = ".m4a" if is_audio else ".mp4"
     out_file = str(src.with_name(f"{src.stem}_roadclean{out_ext}"))
 
-    bundled_ff = os.path.join(bin_dir, "ffmpeg")
-    ffmpeg = _exec_path(bundled_ff) if os.path.isfile(bundled_ff) else (shutil.which("ffmpeg") or bundled_ff)
-    df_bin = _exec_path(os.path.join(bin_dir, "deep-filter"))
+    ffmpeg = _find_native_bin("libffmpeg.so", bin_dir)
+    df_bin = _find_native_bin("libdeepfilter.so", bin_dir)
     model = os.path.join(bin_dir, "DeepFilterNet3_onnx.tar.gz")
 
     step0 = os.path.join(work_dir, "step0.wav")

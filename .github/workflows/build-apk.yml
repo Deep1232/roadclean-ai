@@ -30,27 +30,35 @@ jobs:
           rustup target add aarch64-linux-android
           cargo install cargo-ndk --locked
 
-      - name: Build native Android ARM64 deep-filter binary and fetch model + Android ffmpeg
+      - name: Build native Android ARM64 binaries and fetch ONNX model
         run: |
           mkdir -p assets/bin /tmp/native-build
           HOST="git""hub.com"
 
-          curl -fL --retry 5 --retry-all-errors --retry-delay 3 -o assets/bin/ffmpeg "https://$HOST/hzw1199/Android-FFmpeg-Prebuilt/raw/main/ffmpeg-9.0/bin/ffmpeg"
-          chmod +x assets/bin/ffmpeg
+          curl -fL --retry 5 --retry-all-errors --retry-delay 3 \
+            -o assets/bin/libffmpeg.so \
+            "https://$HOST/hzw1199/Android-FFmpeg-Prebuilt/raw/main/ffmpeg-9.0/bin/ffmpeg"
 
-          curl -fL --retry 5 --retry-all-errors --retry-delay 3 -o assets/bin/DeepFilterNet3_onnx.tar.gz "https://$HOST/Rikorose/DeepFilterNet/raw/main/models/DeepFilterNet3_onnx.tar.gz"
+          curl -fL --retry 5 --retry-all-errors --retry-delay 3 \
+            -o assets/bin/DeepFilterNet3_onnx.tar.gz \
+            "https://$HOST/Rikorose/DeepFilterNet/raw/main/models/DeepFilterNet3_onnx.tar.gz"
 
           git clone --depth 1 --branch v0.5.6 "https://$HOST/Rikorose/DeepFilterNet.git" /tmp/native-build/DeepFilterNet
           NDK_DIR=$(ls -d "$ANDROID_HOME"/ndk/* | sort -V | tail -n 1)
           cd /tmp/native-build/DeepFilterNet
           cargo update -p time --precise 0.3.36
           ANDROID_NDK_HOME="$NDK_DIR" cargo ndk -t arm64-v8a --platform 28 build --release -p deep_filter --bin deep-filter --features bin,tract,wav-utils,transforms
-          cp /tmp/native-build/DeepFilterNet/target/aarch64-linux-android/release/deep-filter "$GITHUB_WORKSPACE/assets/bin/deep-filter"
-          chmod +x "$GITHUB_WORKSPACE/assets/bin/deep-filter"
+          cp /tmp/native-build/DeepFilterNet/target/aarch64-linux-android/release/deep-filter "$GITHUB_WORKSPACE/assets/bin/libdeepfilter.so"
 
-      - name: Install Flet CLI and build APK
+      - name: Install Flet CLI and build APK with executable jniLibs
         run: |
           pip install --upgrade pip flet
+          flet build apk --yes --arch arm64-v8a --skip-flutter-doctor || true
+          mkdir -p build/flutter/android/app/src/main/jniLibs/arm64-v8a
+          cp assets/bin/libffmpeg.so build/flutter/android/app/src/main/jniLibs/arm64-v8a/libffmpeg.so
+          cp assets/bin/libdeepfilter.so build/flutter/android/app/src/main/jniLibs/arm64-v8a/libdeepfilter.so
+          sed -i 's/<application/<application android:extractNativeLibs="true"/' build/flutter/android/app/src/main/AndroidManifest.xml || true
+          rm -f assets/bin/libffmpeg.so assets/bin/libdeepfilter.so
           flet build apk --yes --verbose --arch arm64-v8a
 
       - name: Upload APK artifact
