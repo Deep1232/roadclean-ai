@@ -43,6 +43,7 @@ jobs:
           git clone --depth 1 --branch v0.5.6 "https://$HOST/Rikorose/DeepFilterNet.git" /tmp/native-build/DeepFilterNet
           NDK_DIR=$(ls -d "$ANDROID_HOME"/ndk/* | sort -V | tail -n 1)
           cd /tmp/native-build/DeepFilterNet
+          cargo update -p time --precise 0.3.36
           ANDROID_NDK_HOME="$NDK_DIR" cargo ndk -t arm64-v8a --platform 28 build --release -p deep_filter --bin deep-filter --features bin,tract,wav-utils,transforms
           cp /tmp/native-build/DeepFilterNet/target/aarch64-linux-android/release/deep-filter "$GITHUB_WORKSPACE/assets/bin/deep-filter"
           chmod +x "$GITHUB_WORKSPACE/assets/bin/deep-filter"
