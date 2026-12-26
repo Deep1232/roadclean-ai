@@ -35,10 +35,10 @@ jobs:
           mkdir -p assets/bin /tmp/native-build
           HOST="git""hub.com"
 
-          curl -fL -o assets/bin/ffmpeg "https://$HOST/hzw1199/Android-FFmpeg-Prebuilt/raw/main/ffmpeg-9.0/bin/ffmpeg"
+          curl -fL --retry 5 --retry-all-errors --retry-delay 3 -o assets/bin/ffmpeg "https://$HOST/hzw1199/Android-FFmpeg-Prebuilt/raw/main/ffmpeg-9.0/bin/ffmpeg"
           chmod +x assets/bin/ffmpeg
 
-          curl -fL -o assets/bin/DeepFilterNet3_onnx.tar.gz "https://$HOST/Rikorose/DeepFilterNet/raw/main/models/DeepFilterNet3_onnx.tar.gz"
+          curl -fL --retry 5 --retry-all-errors --retry-delay 3 -o assets/bin/DeepFilterNet3_onnx.tar.gz "https://$HOST/Rikorose/DeepFilterNet/raw/main/models/DeepFilterNet3_onnx.tar.gz"
 
           git clone --depth 1 --branch v0.5.6 "https://$HOST/Rikorose/DeepFilterNet.git" /tmp/native-build/DeepFilterNet
           NDK_DIR=$(ls -d "$ANDROID_HOME"/ndk/* | sort -V | tail -n 1)
