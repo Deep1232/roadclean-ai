@@ -57,7 +57,12 @@ jobs:
           mkdir -p build/flutter/android/app/src/main/jniLibs/arm64-v8a
           cp assets/bin/libffmpeg.so build/flutter/android/app/src/main/jniLibs/arm64-v8a/libffmpeg.so
           cp assets/bin/libdeepfilter.so build/flutter/android/app/src/main/jniLibs/arm64-v8a/libdeepfilter.so
-          sed -i 's/<application/<application android:extractNativeLibs="true"/' build/flutter/android/app/src/main/AndroidManifest.xml || true
+          sed -i 's/ android:extractNativeLibs="true"//g' build/flutter/android/app/src/main/AndroidManifest.xml || true
+          for GF in build/flutter/android/app/build.gradle.kts build/flutter/android/app/build.gradle; do
+            if [ -f "$GF" ] && ! grep -q "useLegacyPackaging" "$GF"; then
+              printf '\nandroid { packaging { jniLibs { useLegacyPackaging = true } } }\n' >> "$GF"
+            fi
+          done
           rm -f assets/bin/libffmpeg.so assets/bin/libdeepfilter.so
           flet build apk --yes --verbose --arch arm64-v8a
 
