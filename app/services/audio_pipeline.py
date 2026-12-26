@@ -5,6 +5,8 @@ import subprocess
 from pathlib import Path
 from typing import Callable
 
+AUDIO_EXTS = {".mp3", ".wav", ".m4a", ".aac", ".ogg", ".flac", ".opus", ".wma"}
+
 HORN_FILTER = (
     "highpass=f=135:poles=2,"
     "lowpass=f=6800:poles=2,"
@@ -19,10 +21,12 @@ MASTER_FILTER = (
     "loudnorm=I=-16:TP=-1.5:LRA=11"
 )
 
-def _ensure_exec(path: str) -> str:
+
+def _exec_path(path: str) -> str:
     if os.path.isfile(path):
         os.chmod(path, os.stat(path).st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
     return path
+
 
 def run_roadclean(
     input_video: str,
@@ -33,82 +37,56 @@ def run_roadclean(
     on_log: Callable[[str], None],
 ) -> str:
     src = Path(input_video)
-    out_video = str(src.with_name(f"{src.stem}_roadclean.mp4"))
+    is_audio = src.suffix.lower() in AUDIO_EXTS
+    out_ext = ".m4a" if is_audio else ".mp4"
+    out_file = str(src.with_name(f"{src.stem}_roadclean{out_ext}"))
 
-    bundled_ffmpeg = os.path.join(bin_dir, "ffmpeg")
-    ffmpeg = _ensure_exec(bundled_ffmpeg) if os.path.isfile(bundled_ffmpeg) else (shutil.which("ffmpeg") or bundled_ffmpeg)
-    df_bin = _ensure_exec(os.path.join(bin_dir, "deep-filter"))
+    bundled_ff = os.path.join(bin_dir, "ffmpeg")
+    ffmpeg = _exec_path(bundled_ff) if os.path.isfile(bundled_ff) else (shutil.which("ffmpeg") or bundled_ff)
+    df_bin = _exec_path(os.path.join(bin_dir, "deep-filter"))
     model = os.path.join(bin_dir, "DeepFilterNet3_onnx.tar.gz")
 
-    os.makedirs(work_dir, exist_ok=True)
     step0 = os.path.join(work_dir, "step0.wav")
-    pass1_dir = os.path.join(work_dir, "pass1")
-    pass2_dir = os.path.join(work_dir, "pass2")
-    for d in (pass1_dir, pass2_dir):
+    p1 = os.path.join(work_dir, "pass1")
+    p2 = os.path.join(work_dir, "pass2")
+    for d in (p1, p2):
         shutil.rmtree(d, ignore_errors=True)
         os.makedirs(d, exist_ok=True)
 
-    def exec_cmd(cmd: list[str], label: str) -> None:
+    def run_cmd(cmd: list[str], label: str) -> None:
         on_log(label)
-        proc = subprocess.run(cmd, capture_output=True, text=True)
-        if proc.returncode != 0:
-            raise RuntimeError(proc.stderr[-500:] or f"{label} failed")
+        res = subprocess.run(cmd, capture_output=True, text=True)
+        if res.returncode != 0:
+            raise RuntimeError(res.stderr[-500:] or f"{label} failed")
 
-    exec_cmd(
+    run_cmd(
         [ffmpeg, "-y", "-i", str(src), "-vn", "-ac", "1", "-ar", "48000", "-af", HORN_FILTER, step0],
         "1/4 Extracting 48kHz audio + horn EQ...",
     )
-    exec_cmd(
-        [df_bin, "-D", "--pf", "-m", model, "-o", pass1_dir, step0],
+    run_cmd(
+        [df_bin, "-D", "--pf", "-m", model, "-o", p1, step0],
         "2/4 Running DeepFilterNet3 Pass 1...",
     )
-    clean_wav = str(next(Path(pass1_dir).glob("*.wav")))
+    wav = str(next(Path(p1).glob("*.wav")))
 
     if two_pass:
-        exec_cmd(
-            [
-                df_bin,
-                "-D",
-                "--pf",
-                "--atten-lim-db",
-                str(atten_lim_db),
-                "-m",
-                model,
-                "-o",
-                pass2_dir,
-                clean_wav,
-            ],
-            f"3/4 Running DeepFilterNet3 Pass 2 (--atten-lim-db {atten_lim_db})...",
+        run_cmd(
+            [df_bin, "-D", "--pf", "--atten-lim-db", str(atten_lim_db), "-m", model, "-o", p2, wav],
+            f"3/4 Running DeepFilterNet3 Pass 2 ({atten_lim_db} dB)...",
         )
-        clean_wav = str(next(Path(pass2_dir).glob("*.wav")))
+        wav = str(next(Path(p2).glob("*.wav")))
 
-    exec_cmd(
-        [
-            ffmpeg,
-            "-y",
-            "-i",
-            str(src),
-            "-i",
-            clean_wav,
-            "-map",
-            "0:v:0",
-            "-map",
-            "1:a:0",
-            "-c:v",
-            "copy",
-            "-af",
-            MASTER_FILTER,
-            "-c:a",
-            "aac",
-            "-ar",
-            "48000",
-            "-b:a",
-            "192k",
-            out_video,
-        ],
-        "4/4 Merging cleaned audio + gate + loudnorm...",
+    merge_cmd = (
+        [ffmpeg, "-y", "-i", wav, "-af", MASTER_FILTER, "-c:a", "aac", "-ar", "48000", "-b:a", "192k", out_file]
+        if is_audio
+        else [
+            ffmpeg, "-y", "-i", str(src), "-i", wav,
+            "-map", "0:v:0", "-map", "1:a:0",
+            "-c:v", "copy", "-af", MASTER_FILTER,
+            "-c:a", "aac", "-ar", "48000", "-b:a", "192k", out_file,
+        ]
     )
-
+    run_cmd(merge_cmd, "4/4 Exporting cleaned media + gate + loudnorm...")
     shutil.rmtree(work_dir, ignore_errors=True)
-    on_log(f"Done: {out_video}")
-    return out_video
+    on_log(f"Done: {out_file}")
+    return out_file

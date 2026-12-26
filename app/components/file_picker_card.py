@@ -4,7 +4,8 @@ import flet as ft
 def FilePickerCard(
     path_input: ft.TextField,
     file_meta: ft.Text,
-    on_pick_click,
+    on_pick_video,
+    on_pick_audio,
     on_camera_click,
 ) -> ft.Container:
     return ft.Container(
@@ -18,34 +19,35 @@ def FilePickerCard(
                 ft.Row(
                     alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
                     controls=[
-                        ft.Row(
-                            spacing=8,
-                            controls=[
-                                ft.Icon(ft.Icons.VIDEO_LIBRARY, color="#FBBF24", size=18),
-                                ft.Text(
-                                    "Source Video",
-                                    size=15,
-                                    weight=ft.FontWeight.W_600,
-                                    color="#F1F5F9",
-                                ),
-                            ],
+                        ft.Text(
+                            "Select Media",
+                            size=15,
+                            weight=ft.FontWeight.W_600,
+                            color="#F1F5F9",
                         ),
-                        ft.Row(
-                            spacing=6,
-                            controls=[
-                                ft.TextButton(
-                                    "Camera Clip",
-                                    icon=ft.Icons.CAMERA_ALT,
-                                    on_click=on_camera_click,
-                                ),
-                                ft.Button(
-                                    "Browse",
-                                    icon=ft.Icons.FOLDER_OPEN,
-                                    bgcolor="#F59E0B",
-                                    color="#0B1120",
-                                    on_click=on_pick_click,
-                                ),
-                            ],
+                        ft.TextButton("Camera Clip", on_click=on_camera_click),
+                    ],
+                ),
+                ft.Row(
+                    spacing=10,
+                    controls=[
+                        ft.Button(
+                            "Choose Video",
+                            icon=ft.Icons.VIDEO_FILE,
+                            bgcolor="#F59E0B",
+                            color="#0B1120",
+                            height=44,
+                            expand=True,
+                            on_click=on_pick_video,
+                        ),
+                        ft.Button(
+                            "Choose Audio",
+                            icon=ft.Icons.AUDIO_FILE,
+                            bgcolor="#1E293B",
+                            color="#FBBF24",
+                            height=44,
+                            expand=True,
+                            on_click=on_pick_audio,
                         ),
                     ],
                 ),
