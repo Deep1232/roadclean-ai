@@ -1,5 +1,6 @@
 import os
 import shutil
+import stat
 import subprocess
 from pathlib import Path
 from typing import Callable
@@ -18,8 +19,12 @@ MASTER_FILTER = (
     "loudnorm=I=-16:TP=-1.5:LRA=11"
 )
 
+def _ensure_exec(path: str) -> str:
+    if os.path.isfile(path):
+        os.chmod(path, os.stat(path).st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+    return path
 
-def run_noisecleaner(
+def run_roadclean(
     input_video: str,
     bin_dir: str,
     work_dir: str,
@@ -28,10 +33,11 @@ def run_noisecleaner(
     on_log: Callable[[str], None],
 ) -> str:
     src = Path(input_video)
-    out_video = str(src.with_name(f"{src.stem}_noisecleaner.mp4"))
+    out_video = str(src.with_name(f"{src.stem}_roadclean.mp4"))
 
-    ffmpeg = shutil.which("ffmpeg") or os.path.join(bin_dir, "ffmpeg")
-    df_bin = os.path.join(bin_dir, "deep-filter")
+    bundled_ffmpeg = os.path.join(bin_dir, "ffmpeg")
+    ffmpeg = _ensure_exec(bundled_ffmpeg) if os.path.isfile(bundled_ffmpeg) else (shutil.which("ffmpeg") or bundled_ffmpeg)
+    df_bin = _ensure_exec(os.path.join(bin_dir, "deep-filter"))
     model = os.path.join(bin_dir, "DeepFilterNet3_onnx.tar.gz")
 
     os.makedirs(work_dir, exist_ok=True)
