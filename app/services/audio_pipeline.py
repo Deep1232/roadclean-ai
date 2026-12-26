@@ -22,27 +22,43 @@ MASTER_FILTER = (
 )
 
 
-def _find_native_bin(so_name: str, bin_dir: str) -> str:
-    patterns = [
-        f"/data/app/*/com.noisecleaner*/lib/arm64/{so_name}",
-        f"/data/app/*/*/com.noisecleaner*/lib/arm64/{so_name}",
-        os.path.join(bin_dir, so_name),
-    ]
-    for pat in patterns:
-        matches = glob.glob(pat)
-        if matches:
-            return matches[0]
-    if os.path.isfile("/proc/self/maps"):
-        with open("/proc/self/maps", "r", errors="ignore") as fh:
-            for line in fh:
-                if "/lib/arm64/" in line:
-                    idx = line.find("/data/")
-                    if idx != -1:
-                        lib_dir = line[idx:].split("/lib/arm64/")[0] + "/lib/arm64"
-                        cand = os.path.join(lib_dir, so_name)
-                        if os.path.isfile(cand):
-                            return cand
-    return os.path.join(bin_dir, so_name)
+def _find_native_bin(name: str, bin_dir: str) -> str:
+    import glob
+    import os
+    from pathlib import Path
+
+    candidates = []
+    try:
+        with open("/proc/self/maps", "r", encoding="utf-8", errors="ignore") as f:
+            for line in f:
+                if "/lib/" in line and ".so" in line:
+                    part = line.strip().split()[-1]
+                    if part.startswith("/"):
+                        candidates.append(str(Path(part).parent / name))
+    except OSError:
+        pass
+
+    for d in os.environ.get("LD_LIBRARY_PATH", "").split(":"):
+        if d:
+            candidates.append(os.path.join(d, name))
+
+    for pat in (
+        f"/data/app/*/com.noisecleaner*/lib/arm64*/{name}",
+        f"/data/app/*/*/com.noisecleaner*/lib/arm64*/{name}",
+    ):
+        candidates.extend(glob.glob(pat))
+
+    candidates.append(os.path.join(bin_dir, name))
+
+    seen = set()
+    for c in candidates:
+        if c in seen:
+            continue
+        seen.add(c)
+        if os.path.isfile(c):
+            return c
+
+    raise FileNotFoundError(f"{name} missing. Checked: {sorted(seen)[:10]}")
 
 
 def run_roadclean(
