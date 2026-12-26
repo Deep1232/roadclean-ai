@@ -6,7 +6,7 @@ from app.components.file_picker_card import FilePickerCard
 from app.components.header import Header
 from app.components.preset_controls import PresetControls
 from app.components.run_panel import RunPanel
-from app.services.audio_pipeline import run_noisecleaner
+from app.services.audio_pipeline import run_roadclean
 
 
 DEFAULT_CLIP = "/sdcard/DCIM/Camera/VID20261225194114.mp4"
@@ -155,7 +155,7 @@ def main(page: ft.Page) -> None:
 
         def worker() -> None:
             try:
-                run_noisecleaner(
+                run_roadclean(
                     input_video=path_input.value.strip(),
                     bin_dir=bin_dir,
                     work_dir=work_dir,
